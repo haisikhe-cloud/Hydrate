@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Stay hydrated with personalized water reminders and daily intake tracking." />
+  <meta name="theme-color" content="#1e90ff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Water Reminder" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+  <title>Water Reminder 💧</title>
+</head>
+<body>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<!-- Celebration Overlay -->
+<div class="celebration" id="celebration"></div>
+
+<div class="app">
+
+  <!-- ============================================================ -->
+  <!--  HOME SCREEN                                                  -->
+  <!-- ============================================================ -->
+  <div class="screen active" id="screen-home">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-title">
+        <span class="header-icon">💧</span>
+        <h1>Hydrate</h1>
+      </div>
+      <div>
+        <div class="header-date" id="header-date">Today</div>
+      </div>
+      <div class="streak-badge" onclick="document.querySelector('[data-screen=stats]').click()">
+        🔥 <span id="streak-badge-count">0 day streak</span>
+      </div>
+    </div>
+
+    <!-- Circular Progress -->
+    <div class="progress-card">
+      <div class="progress-circle-wrapper">
+        <svg class="progress-svg" viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1e90ff"/>
+              <stop offset="50%" stop-color="#64b5f6"/>
+              <stop offset="100%" stop-color="#00d4aa"/>
+            </linearGradient>
+            <clipPath id="circleClip">
+              <circle cx="100" cy="100" r="85"/>
+            </clipPath>
+          </defs>
+          <circle class="progress-track" cx="100" cy="100" r="90"/>
+          <circle class="progress-fill" id="progress-fill" cx="100" cy="100" r="90"/>
+        </svg>
+        <!-- Water wave fill -->
+        <div class="wave-container" id="wave-container">
+          <div class="wave" id="wave">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none" class="wave-svg">
+              <defs>
+                <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"/>
+              </defs>
+              <g class="wave-parallax">
+                <use href="#gentle-wave" x="48" y="0" fill="rgba(30,144,255,0.4)"/>
+                <use href="#gentle-wave" x="48" y="3" fill="rgba(0,212,170,0.3)"/>
+                <use href="#gentle-wave" x="48" y="5" fill="rgba(30,144,255,0.25)"/>
+                <use href="#gentle-wave" x="48" y="7" fill="rgba(100,181,246,0.2)"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="progress-center">
+          <div class="progress-percent" id="progress-percent">0%</div>
+          <div class="progress-label">of daily goal</div>
+        </div>
+      </div>
+      <div class="glasses-text" id="glasses-text">0 / 8 glasses</div>
+      <div class="glasses-sub" id="glasses-sub">Keep going! Every sip counts 💙</div>
+      <div class="motivational-quote" id="motivational-quote"></div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar-wrapper">
+      <div class="progress-bar-header">
+        <span class="progress-bar-label">Daily Progress</span>
+        <span class="progress-bar-value" id="progress-bar-value">0%</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- Glasses Grid -->
+    <div class="glasses-grid-section" style="margin: 0 20px 20px;">
+      <div class="section-title">Your glasses today</div>
+      <div class="glasses-grid" id="glasses-grid"></div>
+    </div>
+
+    <!-- Quick Size Selector -->
+    <div class="quicksize-section">
+      <div class="quicksize-label">Glass size</div>
+      <div class="quicksize-pills">
+        <button class="quicksize-btn" data-ml="150">150ml</button>
+        <button class="quicksize-btn active" data-ml="250">250ml</button>
+        <button class="quicksize-btn" data-ml="350">350ml</button>
+        <button class="quicksize-btn" data-ml="500">500ml</button>
+      </div>
+    </div>
+
+    <!-- Drink Button -->
+    <div class="drink-btn-section">
+      <button class="drink-btn" id="drink-btn">
+        <span class="drink-btn-icon">💧</span>
+        <span class="drink-btn-text">
+          <span class="drink-btn-main">Drink Water</span>
+          <span class="drink-btn-sub" id="drink-btn-sub">Stay hydrated!</span>
+        </span>
+      </button>
+      <button class="undo-btn" id="undo-btn" style="display:none;">
+        ↩ Undo last drink
+      </button>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">💦</div>
+        <div class="stat-value" id="stat-ml">0ml</div>
+        <div class="stat-label">Consumed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-value" id="stat-pct">0%</div>
+        <div class="stat-label">Progress</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-value" id="stat-streak">0</div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+    </div>
+
+    <!-- Reminder Card -->
+    <div class="reminder-card">
+      <div class="reminder-header">
+        <div class="reminder-title">
+          <span class="reminder-title-icon">🔔</span>
+          Reminders
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="reminder-toggle" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="interval-selector">
+        <button class="interval-btn" data-mins="30">30 min</button>
+        <button class="interval-btn active" data-mins="60">1 hour</button>
+        <button class="interval-btn" data-mins="90">1.5 hr</button>
+        <button class="interval-btn" data-mins="120">2 hours</button>
+      </div>
+      <div class="next-reminder-text" id="next-reminder-text">Reminders are off</div>
+    </div>
+
+  </div><!-- /screen-home -->
+
+
+  <!-- ============================================================ -->
+  <!--  STATS SCREEN                                                 -->
+  <!-- ============================================================ -->
+  <div class="screen" id="screen-stats">
+    <div class="stats-screen-header">
+      📊 Statistics
+      <span>Your hydration history</span>
+    </div>
+
+    <!-- Weekly Chart -->
+    <div class="weekly-chart">
+      <div class="chart-title">Weekly Overview (glasses/day)</div>
+      <div class="chart-bars">
+        <div class="chart-bar-wrapper">
+          <div class="chart-val">0</div>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="height:2%"></div></div>
+          <div class="chart-day">—</div>
+        </div>
+        <div class="chart-bar-wrapper">
+          <div class="chart-val">0</div>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="height:2%"></div></div>
+          <div class="chart-day">—</div>
+        </div>
+        <div class="chart-bar-wrapper">
+          <div class="chart-val">0</div>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="height:2%"></div></div>
+          <div class="chart-day">—</div>
+        </div>
+        <div class="chart-bar-wrapper">
+          <div class="chart-val">0</div>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="height:2%"></div></div>
+          <div class="chart-day">—</div>
+        </div>
+        <div class="chart-bar-wrapper">
+          <div class="chart-val">0</div>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="height:2%"></div></div>
+          <div class="chart-day">—</div>
+        </div>
+        <div class="chart-bar-wrapper">
+          <div class="chart-val">0</div>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="height:2%"></div></div>
+          <div class="chart-day">—</div>
+        </div>
+        <div class="chart-bar-wrapper">
+          <div class="chart-val">0</div>
+          <div class="chart-bar-track"><div class="chart-bar-fill today" style="height:2%"></div></div>
+          <div class="chart-day">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="stats-cards-grid">
+      <div class="stats-card-big">
+        <div class="icon">💧</div>
+        <div class="value" id="stat-total-drinks">0</div>
+        <div class="label">Total Glasses Drunk</div>
+      </div>
+      <div class="stats-card-big">
+        <div class="icon">🎯</div>
+        <div class="value" id="stat-completed-days">0</div>
+        <div class="label">Days Goal Reached</div>
+      </div>
+      <div class="stats-card-big">
+        <div class="icon">📈</div>
+        <div class="value" id="stat-avg">0</div>
+        <div class="label">Avg Glasses/Day</div>
+      </div>
+      <div class="stats-card-big">
+        <div class="icon">🔥</div>
+        <div class="value" id="stat-big-streak">0</div>
+        <div class="label">Current Streak</div>
+      </div>
+    </div>
+
+    <!-- Streak Calendar (last 14 days) -->
+    <div class="streak-history">
+      <div class="chart-title">Last 14 Days</div>
+      <div class="streak-dots" id="streak-dots"></div>
+    </div>
+
+  </div><!-- /screen-stats -->
+
+
+  <!-- ============================================================ -->
+  <!--  SETTINGS SCREEN                                              -->
+  <!-- ============================================================ -->
+  <div class="screen" id="screen-settings">
+    <div class="settings-screen-header">⚙️ Settings</div>
+
+    <!-- Goal -->
+    <div class="settings-section">
+      <div class="settings-section-title">Daily Goal</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <span class="settings-row-icon">🎯</span>
+          <div class="settings-row-info">
+            <div class="settings-row-label">Water Goal</div>
+            <div class="settings-row-sub">Set your daily target (glasses)</div>
+          </div>
+          <div class="settings-row-control">
+            <div class="goal-input-wrapper">
+              <button class="goal-btn" id="goal-minus">−</button>
+              <span class="goal-value" id="goal-value">8</span>
+              <button class="goal-btn" id="goal-plus">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reminders -->
+    <div class="settings-section">
+      <div class="settings-section-title">Notifications</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <span class="settings-row-icon">🔔</span>
+          <div class="settings-row-info">
+            <div class="settings-row-label">Water Reminders</div>
+            <div class="settings-row-sub">Push notifications to stay hydrated</div>
+          </div>
+          <div class="settings-row-control">
+            <label class="toggle">
+              <input type="checkbox" id="settings-reminder-toggle" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-icon">📳</span>
+          <div class="settings-row-info">
+            <div class="settings-row-label">Vibration</div>
+            <div class="settings-row-sub">Vibrate on reminder &amp; drink tap</div>
+          </div>
+          <div class="settings-row-control">
+            <label class="toggle">
+              <input type="checkbox" id="vibration-toggle" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-icon">🌙</span>
+          <div class="settings-row-info">
+            <div class="settings-row-label">Do Not Disturb</div>
+            <div class="settings-row-sub">Only remind between these hours</div>
+          </div>
+          <div class="settings-row-control dnd-control">
+            <input type="time" id="dnd-start" class="time-input" value="07:00" />
+            <span class="dnd-sep">–</span>
+            <input type="time" id="dnd-end" class="time-input" value="22:00" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Display -->
+    <div class="settings-section">
+      <div class="settings-section-title">Display</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <span class="settings-row-icon">🌓</span>
+          <div class="settings-row-info">
+            <div class="settings-row-label">Dark Mode</div>
+            <div class="settings-row-sub">Switch between dark and light theme</div>
+          </div>
+          <div class="settings-row-control">
+            <label class="toggle">
+              <input type="checkbox" id="theme-toggle" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- About -->
+    <div class="settings-section">
+      <div class="settings-section-title">About</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <span class="settings-row-icon">💧</span>
+          <div class="settings-row-info">
+            <div class="settings-row-label">Water Reminder</div>
+            <div class="settings-row-sub">Stay hydrated, stay healthy</div>
+          </div>
+          <div class="settings-row-control" style="color: var(--text-muted); font-size:12px;">v1.0</div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-icon">📱</span>
+          <div class="settings-row-info">
+            <div class="settings-row-label">Install as App</div>
+            <div class="settings-row-sub">Add to home screen for best experience</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Management -->
+    <div class="settings-section">
+      <div class="settings-section-title">Data</div>
+      <div class="settings-card">
+        <div class="settings-row" style="padding: 12px 18px;">
+          <button class="export-btn" id="export-btn" style="flex:1;">
+            📊 Export History (CSV)
+          </button>
+        </div>
+        <div class="settings-row" style="padding: 12px 18px;">
+          <button class="reset-btn" id="reset-btn" style="flex:1;">
+            🔄 Reset Today's Count
+          </button>
+        </div>
+        <div class="settings-row" style="padding: 12px 18px;">
+          <button class="reset-btn" id="reset-all-btn" style="flex:1;">
+            🗑 Clear All Data
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-version">Water Reminder v1.0 · Made with 💙</div>
+
+  </div><!-- /screen-settings -->
+
+
+  <!-- ============================================================ -->
+  <!--  BOTTOM NAV                                                   -->
+  <!-- ============================================================ -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-screen="home">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" data-screen="stats">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Stats</span>
+    </button>
+    <button class="nav-item" data-screen="settings">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">Settings</span>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<script src="./app.js"></script>
+</body>
+</html>

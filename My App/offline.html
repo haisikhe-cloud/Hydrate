@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline – Water Reminder 💧</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a1628;
+      color: #e8f4fd;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .icon { font-size: 72px; margin-bottom: 24px; animation: bounce 2s ease infinite; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    h1 { font-size: 24px; font-weight: 700; margin-bottom: 12px; color: #64b5f6; }
+    p { font-size: 15px; color: #7fb3d3; line-height: 1.6; max-width: 300px; }
+    .tip {
+      margin-top: 28px;
+      padding: 14px 20px;
+      background: rgba(30,144,255,0.1);
+      border: 1px solid rgba(30,144,255,0.25);
+      border-radius: 16px;
+      font-size: 13px;
+      color: #1e90ff;
+      max-width: 300px;
+    }
+    .retry-btn {
+      margin-top: 28px;
+      padding: 14px 32px;
+      background: linear-gradient(135deg, #1e90ff, #00d4aa);
+      border: none;
+      border-radius: 100px;
+      color: white;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 6px 24px rgba(30,144,255,0.35);
+    }
+    .retry-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(30,144,255,0.5); }
+    .retry-btn:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+  <div class="icon">💧</div>
+  <h1>You're Offline</h1>
+  <p>No internet connection detected. Don't worry — your hydration data is safe on your device!</p>
+  <div class="tip">💡 Tip: While you're waiting, drink a glass of water!</div>
+  <button class="retry-btn" onclick="window.location.href='/index.html'">Try Again</button>
+</body>
+</html>
